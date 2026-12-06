@@ -49,6 +49,7 @@ import preferences
 DOSSIER_ESSAI = tempfile.mkdtemp(prefix="tester_rangement_")
 preferences.CHEMIN_PREFERENCES = os.path.join(DOSSIER_ESSAI, "preferences.json")
 
+import dates_par_nom                                  # noqa: E402
 import dossiers_tri                                   # noqa: E402
 import fin_de_session                                 # noqa: E402
 import gestion_dossiers                               # noqa: E402
@@ -316,6 +317,22 @@ def test_dates():
              < preparation.date_de_prise_de_vue_exif(seconde))
     verifier("un ecart illisible est ignore",
              preparation._en_secondes("2026:10:25 02:50:00", "  :  ") is not None)
+
+    # Dates remises d'apres le nom, sous-dossiers compris.
+    sous_dossier = os.path.join(dossier, "Gardees")
+    os.makedirs(sous_dossier)
+    nommee = os.path.join(sous_dossier, "2026-08-24_14-03-27-2_K7F2.jpg")
+    photo(nommee, "red")
+    compte = dates_par_nom.dater_d_apres_les_noms(dossier)
+    attendue = time.mktime((2026, 8, 24, 14, 3, 27, 0, 0, -1))
+    verifier("la date du nom est redonnee au fichier",
+             os.path.getmtime(nommee) == attendue
+             and (os.name != "nt" or os.path.getctime(nommee) == attendue))
+    verifier("un fichier sans date dans son nom n'est pas touche",
+             compte["dates"] == 1 and compte["sans_date"] == 4 and not compte["echecs"],
+             str(compte))
+    verifier("une date impossible dans un nom est ignoree",
+             dates_par_nom.date_du_nom("2026-13-45_99-00-00.jpg") is None)
 
 
 # ----------------------------------------------------------------------

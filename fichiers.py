@@ -82,6 +82,17 @@ def remettre_les_dates(chemin, dates):
         pass
 
 
+def dater_le_fichier(chemin, instant):
+    """Donne au fichier la date `instant` (en secondes), en modification et en creation.
+
+    Sous Windows, la date de creation est changee aussi ; sous macOS, elle
+    recule d'elle-meme avec la date de modification. Leve OSError en cas d'echec.
+    """
+    os.utime(chemin, (instant, instant))
+    if os.name == "nt":
+        _changer_date_de_creation_windows(chemin, instant)
+
+
 def _changer_date_de_creation_windows(chemin, date_de_creation):
     """Change la date de creation d'un fichier, par l'API de Windows (SetFileTime)."""
     import ctypes

@@ -70,9 +70,36 @@ class EcranDemarrage:
             rang += 1
         ttk.Button(cadre, text="Reprendre un evenement existant...", width=40,
                    command=self._reprendre).grid(row=rang, column=0, pady=4)
+        ttk.Button(cadre, text="Remettre les dates d'apres les noms...", width=40,
+                   command=self._dater_d_apres_les_noms).grid(row=rang + 1, column=0, pady=4)
         ttk.Button(cadre, text="Quitter", width=40,
-                   command=self.fenetre.destroy).grid(row=rang + 1, column=0, pady=(18, 0))
+                   command=self.fenetre.destroy).grid(row=rang + 2, column=0, pady=(18, 0))
         theme.centrer(self.fenetre, racine)
+
+    def _dater_d_apres_les_noms(self):
+        """Redonne a chaque fichier d'un dossier la date inscrite dans son nom."""
+        from attente import executer_avec_attente
+        from dates_par_nom import dater_d_apres_les_noms
+        from dossiers import choisir_dossier
+
+        dossier = choisir_dossier(
+            "Choisir le dossier dont les fichiers doivent reprendre la date de leur nom",
+            self.fenetre, preferences.dossier_des_photos())
+        if not dossier:
+            return
+        compte, erreur = executer_avec_attente(
+            self.fenetre, "Datation",
+            lambda avancement: dater_d_apres_les_noms(dossier, avancement))
+        if erreur is not None:
+            raise erreur        # erreur imprevue : voir signaler_les_erreurs
+        lignes = ["Fichiers dates d'apres leur nom : %d" % compte["dates"],
+                  "Fichiers dont le nom ne commence pas par une date : %d"
+                  % compte["sans_date"]]
+        if compte["echecs"]:
+            lignes.append("\n%d fichier(s) n'ont pas pu etre dates (ouverts dans un autre "
+                          "programme ?) : %s" % (len(compte["echecs"]),
+                                                 ", ".join(compte["echecs"][:8])))
+        messagebox.showinfo("Dates remises", "\n".join(lignes), parent=self.fenetre)
 
     def _nouveau(self):
         from configuration import demander_configuration

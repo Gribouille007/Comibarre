@@ -70,6 +70,13 @@ de ne retirer qu'une bande d'un seul côté.
 5. **Statistiques en temps réel** au bas de la fenêtre de tri, et **démarrage
    rapide** (section 7).
 
+**Dates d'après les noms** (décision de l'utilisateur, 6 décembre 2026) : un
+bouton de l'écran d'accueil redonne à chaque fichier d'un dossier (et de ses
+sous-dossiers) la date et l'heure inscrites au début de son nom
+(`dates_par_nom.py`), en date de modification et, sous Windows, de création.
+Les fichiers sans date dans leur nom ne sont pas touchés ; **les EXIF non
+plus** (les réécrire obligerait à réenregistrer la photo).
+
 Volume visé : jusqu'à environ **3 000 photos** par session, sans perte de
 fluidité. [1]
 

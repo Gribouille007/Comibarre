@@ -152,6 +152,13 @@ Au démarrage, trois possibilités :
 - **Reprendre « … »** — reprend en un clic le dernier événement ouvert.
 - **Reprendre un événement existant…** — vous désignez le dossier d'un
   événement, et vous reprenez votre travail (section 8).
+- **Remettre les dates d'après les noms…** — vous désignez un dossier, et
+  chaque fichier dont le nom commence par une date (`2026-08-24_14-03-27_K7F2.jpg`,
+  formats « date, heure et code » et « date et heure ») reprend cette date
+  comme date de modification et, sous Windows, de création. Les sous-dossiers
+  sont compris ; les autres fichiers ne sont pas touchés. Utile après une copie
+  ou une synchronisation qui a changé les dates. Les données EXIF de la photo
+  ne sont pas modifiées.
 
 > Pour reprendre un événement, choisissez **le dossier de l'événement** : votre
 > dossier de photos, renommé du nom de l'événement, celui qui contient les
@@ -745,6 +752,7 @@ déplacer le résultat dans OneDrive.
 | `main.py` | Lancement, écran d'accueil, chargement du reste en arrière-plan |
 | `menu.py` | Menu principal d'un événement |
 | `renommage.py` | Formats de nom des photos, renommage en deux passes |
+| `dates_par_nom.py` | Remet la date des fichiers d'après leur nom |
 | `renommage_evenement.py` | Renommage des photos d'un événement déjà commencé |
 | `choix_renommage.py` | Liste des formats de nom, avec exemple |
 | `fin_de_session.py` | Fin de la session : tri définitif, dossiers vides supprimés |
