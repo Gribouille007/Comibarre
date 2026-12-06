@@ -19,7 +19,7 @@ import pillow_heif
 # les photos sont enregistrees en arriere-plan (voir ecritures.py), et le
 # chargement anticipe peut justement etre en train de lire celle que l'on
 # remplace.
-from fichiers import remplacer_fichier
+from fichiers import remettre_les_dates, remplacer_fichier
 
 # Enregistre le format HEIC aupres de Pillow (photos d'iPhone).
 # A faire une seule fois, au chargement du module.
@@ -232,12 +232,14 @@ def enregistrer_au_format_origine(image, chemin, format_image):
             options["icc_profile"] = image.info["icc_profile"]
 
     chemin_temporaire = chemin + ".tmp"
+    dates_d_origine = os.stat(chemin)
     try:
         if format_image in ("HEIF", "HEIC"):
             _enregistrer_en_heic_lisible(image, chemin_temporaire, options)
         else:
             image.save(chemin_temporaire, format=format_image, **options)
         remplacer_fichier(chemin_temporaire, chemin)
+        remettre_les_dates(chemin, dates_d_origine)
     except Exception:
         # La photo d'origine est intacte ; le fichier temporaire, lui, ne doit
         # pas rester dans le dossier de l'utilisateur.
@@ -347,6 +349,7 @@ def copie_de_sauvegarde(chemin, dossier_sauvegarde):
         numero += 1
     sauvegarde = os.path.join(dossier_sauvegarde, "%d_%s" % (numero, nom_fichier))
     shutil.copy2(chemin, sauvegarde)
+    remettre_les_dates(sauvegarde, os.stat(chemin))   # l'annulation la remet telle quelle
     return sauvegarde
 
 

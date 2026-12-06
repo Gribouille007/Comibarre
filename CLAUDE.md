@@ -489,7 +489,10 @@ implémentés :
   place**. [9.5] Les **données EXIF** (date de prise de vue…) et le **profil de
   couleurs** sont réécrits avec la photo : Pillow les perd sinon. L'étiquette
   d'orientation, elle, a été retirée à la lecture, la photo étant enregistrée
-  droite.
+  droite. **Les dates du fichier** (modification, et création sous Windows)
+  sont aussi remises à celles d'avant la retouche, sur la photo, sa copie
+  intacte et sa version sans barre (`fichiers.remettre_les_dates`, décision
+  de l'utilisateur, 6 décembre 2026).
 - **Remettre la photo dans le bon sens (EXIF) avant** d'incruster les bandeaux,
   afin qu'ils soient enregistrés exactement là où l'utilisateur les a placés à
   l'écran. [9.5]

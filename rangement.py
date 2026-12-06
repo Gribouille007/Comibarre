@@ -53,7 +53,7 @@ from censure import OutilBandeaux
 from dossiers import photos_du_dossier
 from ecritures import EcrituresEnArrierePlan, signaler_les_echecs
 from editeur_dossiers import demander_nouveau_dossier
-from fichiers import deplacer_fichier, remplacer_fichier, supprimer_fichier
+from fichiers import deplacer_fichier, remettre_les_dates, remplacer_fichier, supprimer_fichier
 from images import (ChargeurAnticipe, copie_de_sauvegarde, est_modifiable,
                     extension_modifiable, fabriquer_apercu)
 from polices import police
@@ -883,6 +883,7 @@ class FenetreRangement:
         try:
             os.makedirs(os.path.dirname(copie), exist_ok=True)
             shutil.copy2(sauvegarde, copie)
+            remettre_les_dates(copie, os.stat(sauvegarde))
         except OSError as erreur:
             messagebox.showwarning(
                 "Version sans barre non creee",

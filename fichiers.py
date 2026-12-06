@@ -62,6 +62,52 @@ def remplacer_fichier(source, destination):
     _reessayer(os.replace, source, destination)
 
 
+def remettre_les_dates(chemin, dates):
+    """Redonne au fichier les dates d'une version precedente (`dates` = son os.stat).
+
+    Une photo rognee, barree ou pivotee est un fichier neuf : sans cela, elle
+    prendrait la date et l'heure de la modification, et l'explorateur la
+    classerait a ce moment-la. On remet donc la date de modification (tous
+    les systemes ; macOS recule aussi la date de creation avec elle) et, sous
+    Windows, la date de creation, que Python ne sait pas changer seul.
+    Les dates ne sont qu'un confort : un echec est ignore, la photo est
+    deja bien enregistree.
+    """
+    try:
+        os.utime(chemin, ns=(dates.st_atime_ns, dates.st_mtime_ns))
+        if os.name == "nt":
+            _changer_date_de_creation_windows(
+                chemin, getattr(dates, "st_birthtime", dates.st_ctime))
+    except OSError:
+        pass
+
+
+def _changer_date_de_creation_windows(chemin, date_de_creation):
+    """Change la date de creation d'un fichier, par l'API de Windows (SetFileTime)."""
+    import ctypes
+    from ctypes import wintypes
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    kernel32.CreateFileW.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                                     wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD,
+                                     wintypes.HANDLE)
+    kernel32.SetFileTime.argtypes = (wintypes.HANDLE, wintypes.LPVOID,
+                                     wintypes.LPVOID, wintypes.LPVOID)
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    # Windows compte en centaines de nanosecondes depuis le 1er janvier 1601.
+    creation = ctypes.c_ulonglong(int(date_de_creation * 10_000_000) + 116444736000000000)
+    ecriture_des_attributs, partage_total, fichier_existant = 0x100, 7, 3
+    poignee = kernel32.CreateFileW(chemin, ecriture_des_attributs, partage_total,
+                                   None, fichier_existant, 0, None)
+    if poignee == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        if not kernel32.SetFileTime(poignee, ctypes.byref(creation), None, None):
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        kernel32.CloseHandle(poignee)
+
+
 def supprimer_fichier(chemin):
     """Comme os.remove, en reessayant si Windows refuse."""
     _reessayer(os.remove, chemin)

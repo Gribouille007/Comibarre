@@ -110,6 +110,24 @@ def test_enregistrement():
         profil = relue.info.get("icc_profile")
     verifier("un JPEG CMJN ne garde pas un profil qui ne le decrit plus",
              not profil or profil[16:20] == b"RGB ")
+
+    # Dates du fichier : une photo rognee prenait la date et l'heure du rognage.
+    Image.new("RGB", (320, 192)).save(chemin("dates.jpg"))
+    ancienne_date = 1577934245      # 2 janvier 2020
+    os.utime(chemin("dates.jpg"), (ancienne_date, ancienne_date))
+    if os.name == "nt":
+        from fichiers import _changer_date_de_creation_windows
+        _changer_date_de_creation_windows(chemin("dates.jpg"), ancienne_date)
+    images.copie_de_sauvegarde(chemin("dates.jpg"), chemin("sauvegardes"))
+    rogner_fichier(chemin("dates.jpg"), (20, 10, 200, 150), 0)
+    dates = [os.stat(chemin("dates.jpg")),
+             os.stat(os.path.join(chemin("sauvegardes"), "1_dates.jpg"))]
+    verifier("rognee ou sauvegardee, la photo garde sa date de modification",
+             all(int(d.st_mtime) == ancienne_date for d in dates))
+    if os.name == "nt":
+        verifier("... et sa date de creation (Windows)",
+                 all(int(getattr(d, "st_birthtime", d.st_ctime)) == ancienne_date
+                     for d in dates))
     verifier("aucun fichier temporaire ne reste",
              not [nom for nom in os.listdir(DOSSIER_ESSAI) if nom.endswith(".tmp")])
 
